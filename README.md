@@ -138,7 +138,7 @@ git push -u origin main
 
 ### 11-B. AWS (S3 + CloudFront) で公開
 
-静的ファイル (`dist/`) を非公開の S3 バケットに置き、CloudFront 経由で HTTPS 配信します。`vite.config.ts` の `base` は `"/"` にしてあります。
+静的ファイル (`dist/`) を非公開の S3 バケットに置き、CloudFront 経由で HTTPS 配信します。`vite.config.ts` の `base` は `"/"` にしてあります(GitHub Pages 向けのビルドは、`.github/workflows/deploy.yml` で `--base=/comprehension-test/` を付けて上書きしています)。
 
 **初回のみ(AWS コンソール)**
 

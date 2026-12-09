@@ -25,7 +25,9 @@ jobs:
           cache: npm
       - run: npm ci
       # 送信先 (VITE_GAS_ENDPOINT) は、リポジトリに含めている .env.production から読み込まれる
-      - run: npm run build
+      # GitHub Pages はリポジトリ名のサブパスで公開されるので、base をここで上書きする
+      # (vite.config.ts の base は AWS 用の "/")。リポジトリ名を変えたら、ここも変えること
+      - run: npm run build -- --base=/comprehension-test/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
