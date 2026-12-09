@@ -4,10 +4,10 @@
 受験者はブラウザで回答し、結果は Google スプレッドシートに自動で保存されます。確認者はスプレッドシートを見るだけで結果を確認できます。
 
 - 設定時間は**目安**です。時間を過ぎても強制終了・自動提出はせず、超過した時間を記録します。
-- サーバーや有料サービスは使いません(GitHub Pages + Google Apps Script + Google スプレッドシート)。
+- 画面は AWS (S3 + CloudFront) で配信し、回答は Google Apps Script で Google スプレッドシートに保存します。
 
 ```text
-GitHub Pages (React + TypeScript + Vite)
+AWS S3 + CloudFront (React + TypeScript + Vite)
    ├─ localStorage … 受験途中の回答・開始日時・受験状態
    └─ 提出 ──▶ Google Apps Script(採点・保存)──▶ Google スプレッドシート ──▶ 確認者
 ```
@@ -23,7 +23,8 @@ GitHub Pages (React + TypeScript + Vite)
 
 - Node.js 20 以上(npm を含む)
 - Google アカウント(スプレッドシートと Apps Script を作成する人。確認者のアカウントが適しています)
-- GitHub アカウント(GitHub Pages で公開する場合)
+- GitHub アカウント(ソースコードを管理する場合)
+- AWS アカウントと AWS CLI(公開する場合)
 
 ### 2. Spreadsheet作成
 
@@ -124,21 +125,12 @@ git remote add origin https://github.com/<ユーザー名>/<リポジトリ名>.
 git push -u origin main
 ```
 
-### 11. GitHub Pages公開
+### 11. AWS (S3 + CloudFront) で公開
 
-`main` に Push すると自動でビルド・公開する設定([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))を同梱しています。
+静的ファイル (`dist/`) を非公開の S3 バケットに置き、CloudFront 経由で HTTPS 配信します。`vite.config.ts` の `base` は `"/"` にしてあります。
+`main` に Push しても自動では公開されません。公開するときは、下の「デプロイ」を手で実行します。
 
-1. リポジトリの **Settings > Pages** を開き、**Source** を **GitHub Actions** にします。
-2. プロジェクト直下の `.env.production` の `VITE_GAS_ENDPOINT` に、手順 7 の Web アプリ URL を設定してコミットします。公開版(本番ビルド)の送信先はこのファイルから読み込まれます。
-3. **Actions** タブで `Deploy to GitHub Pages` を **Run workflow**(または `main` に Push)します。
-4. 完了すると `https://<ユーザー名>.github.io/<リポジトリ名>/` で公開されます。
-
-> - GitHub の無料プランで GitHub Pages を使えるのは**公開リポジトリ**です(非公開リポジトリでの利用は有料プランが必要)。
-> - 公開したページは URL を知っていれば誰でも開けます。問題文は見られても構わない内容にしてください(正解・配点・模範解答はページにもリポジトリにも含めていません)。
-
-### 11-B. AWS (S3 + CloudFront) で公開
-
-静的ファイル (`dist/`) を非公開の S3 バケットに置き、CloudFront 経由で HTTPS 配信します。`vite.config.ts` の `base` は `"/"` にしてあります(GitHub Pages 向けのビルドは、`.github/workflows/deploy.yml` で `--base=/comprehension-test/` を付けて上書きしています)。
+> 公開したページは URL を知っていれば誰でも開けます。問題文は見られても構わない内容にしてください(正解・配点・模範解答はページにもリポジトリにも含めていません)。
 
 **初回のみ(AWS コンソール)**
 
@@ -157,7 +149,7 @@ $env:AWS_S3_BUCKET="<バケット名>"; $env:CLOUDFRONT_DISTRIBUTION_ID="<ディ
 ```
 
 - [`scripts/deploy-aws.mjs`](scripts/deploy-aws.mjs) が `dist/` を S3 に同期し、`index.html` の CloudFront キャッシュを削除します(AWS CLI と、S3・CloudFront を操作できる認証情報が必要)。
-- 送信先は GitHub Pages と同じく `.env.production` の `VITE_GAS_ENDPOINT` から読み込まれます。
+- 送信先は `.env.production` の `VITE_GAS_ENDPOINT` から読み込まれます。手順 7 の Web アプリ URL を設定してください。
 - 公開 URL は `https://xxxx.cloudfront.net/` です。
 
 ---
@@ -348,7 +340,7 @@ durationMinutes: 70,
 
 ```text
 ├─ gas/Code.gs                 Apps Script(受付・入力チェック・採点・保存)。正解は含まない
-├─ .github/workflows/deploy.yml GitHub Pages への自動公開
+├─ scripts/deploy-aws.mjs      AWS (S3 + CloudFront) への公開
 ├─ .env.example
 └─ src/
    ├─ config/testConfig.ts     テスト名・設定時間・デザイン確認モード

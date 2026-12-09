@@ -8,7 +8,7 @@ import { TestFlowPage } from "./pages/TestFlowPage";
  *   /            デザイン選択 (designPreviewMode が false の場合は defaultDesign のテスト)
  *   /design/2    カード型のテスト画面 (designPreviewMode が true の場合のみ)
  *
- * GitHub Pages はサーバー側のURL書き換えができないため HashRouter を使用する
+ * S3 + CloudFront ではサーバー側のURL書き換えを設定していないため HashRouter を使用する
  * (URLは …/#/design/2 の形式になり、リロードしても 404 にならない)。
  */
 export default function App() {
