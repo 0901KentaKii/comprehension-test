@@ -38,14 +38,33 @@ export function UserInfoPage({ design, controller, back }: Props) {
             <dt>問題数</dt>
             <dd>
               {questions.length}問
-              <small>
-                (選択式 {questions.length - textCount}・記述式 {textCount})
-              </small>
+              <ul className="facts__rows">
+                <li>
+                  <span>選択式</span>
+                  <b>{questions.length - textCount}問</b>
+                </li>
+                <li>
+                  <span>記述式</span>
+                  <b>{textCount}問</b>
+                </li>
+              </ul>
             </dd>
           </div>
           <div>
             <dt>設定時間</dt>
-            <dd>{testConfig.durationMinutes}分</dd>
+            <dd>
+              {testConfig.durationMinutes}分
+              <ul className="facts__rows">
+                <li>
+                  <span>選択式の目安</span>
+                  <b>{testConfig.guideMinutes.choice}分</b>
+                </li>
+                <li>
+                  <span>記述式の目安</span>
+                  <b>{testConfig.guideMinutes.text}分</b>
+                </li>
+              </ul>
+            </dd>
           </div>
         </dl>
 
