@@ -1,12 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// GitHub Pages の公開先 https://<ユーザー名>.github.io/comprehension-test/ に合わせて、
-// ビルド時 (npm run build / npm run preview) は base をリポジトリ名のサブパスにする。
-// 開発時 (npm run dev) はこれまでどおり http://localhost:5173/ で開ける。
-// リポジトリ名を変更した場合は、ここも合わせて変更すること。
-// (ルーティングは HashRouter のため、サブパス配下でもリロードで 404 にならない)
-export default defineConfig(({ command, isPreview }) => ({
-  base: command === "build" || isPreview ? "/comprehension-test/" : "/",
+// AWS (S3 + CloudFront) のドメイン直下で公開するため base は "/"。
+// GitHub Pages のサブパス (https://<ユーザー名>.github.io/<リポジトリ名>/) で公開する場合は
+// base を "/<リポジトリ名>/" に変更すること。
+// (ルーティングは HashRouter のため、リロードしても 404 にならない)
+export default defineConfig({
+  base: "/",
   plugins: [react()],
-}));
+});

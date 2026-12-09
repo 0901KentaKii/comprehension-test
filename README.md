@@ -136,6 +136,30 @@ git push -u origin main
 > - GitHub の無料プランで GitHub Pages を使えるのは**公開リポジトリ**です(非公開リポジトリでの利用は有料プランが必要)。
 > - 公開したページは URL を知っていれば誰でも開けます。問題文は見られても構わない内容にしてください(正解・配点・模範解答はページにもリポジトリにも含めていません)。
 
+### 11-B. AWS (S3 + CloudFront) で公開
+
+静的ファイル (`dist/`) を非公開の S3 バケットに置き、CloudFront 経由で HTTPS 配信します。`vite.config.ts` の `base` は `"/"` にしてあります。
+
+**初回のみ(AWS コンソール)**
+
+1. **S3** でバケットを作成します(リージョン: 東京 `ap-northeast-1`、「パブリックアクセスをすべてブロック」は**オンのまま**)。
+2. **CloudFront** でディストリビューションを作成します。
+   - オリジン: 作成した S3 バケット。**オリジンアクセス**は「Origin access control (OAC)」を選び、表示されるバケットポリシーを S3 に貼り付けます。
+   - ビューワープロトコルポリシー: **Redirect HTTP to HTTPS**
+   - デフォルトルートオブジェクト: `index.html`
+3. 作成後に表示される**ディストリビューション ID**と**ドメイン名**(`xxxx.cloudfront.net`)を控えます。
+
+**デプロイ(毎回)**
+
+```powershell
+npm run build
+$env:AWS_S3_BUCKET="<バケット名>"; $env:CLOUDFRONT_DISTRIBUTION_ID="<ディストリビューションID>"; npm run deploy:aws
+```
+
+- [`scripts/deploy-aws.mjs`](scripts/deploy-aws.mjs) が `dist/` を S3 に同期し、`index.html` の CloudFront キャッシュを削除します(AWS CLI と、S3・CloudFront を操作できる認証情報が必要)。
+- 送信先は GitHub Pages と同じく `.env.production` の `VITE_GAS_ENDPOINT` から読み込まれます。
+- 公開 URL は `https://xxxx.cloudfront.net/` です。
+
 ---
 
 ## 運用・変更方法
@@ -205,7 +229,7 @@ question: [
 [`src/config/testConfig.ts`](src/config/testConfig.ts) の `durationMinutes` を変更します。
 
 ```ts
-durationMinutes: 60,
+durationMinutes: 70,
 ```
 
 テスト名(`title`)も同じファイルで変更できます。
